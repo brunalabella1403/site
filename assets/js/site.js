@@ -218,15 +218,50 @@
   if (temRastreio) banner();
 })();
 
-/* 06/12/2026 - Botao de WhatsApp do escritorio. Aparece em todas as paginas que carregam este arquivo.
-   Numero da Elpee: +55 11 93770-2177. Bloco proprio, para nao mexer no que ja estava funcionando. */
+/* 06/12/2026 - Botao de WhatsApp do escritorio, em todas as paginas que carregam este arquivo.
+   Numero da Elpee: +55 11 93770-2177. Bloco proprio, para nao mexer no que ja estava funcionando.
+   2a versao do mesmo dia: a mensagem ja preenchida leva o assunto da pagina ou da opcao escolhida,
+   para a equipe nao precisar perguntar de onde a pessoa veio. */
 (function () {
   "use strict";
   var NUMERO = "5511937702177";
-  var TEXTO = "Oi! Vim pelo site da Elpee e queria falar com voces.";
+  var GENERICA = "Oi! Vim pelo site da Elpee e queria falar com voc\u00EAs.";
+
+  var PORPAGINA = [
+    [/calculadoras\/domestica/, "Oi! Usei a calculadora de empregada dom\u00E9stica no site da Elpee e queria tirar uma d\u00FAvida."],
+    [/calculadoras\/fator-r/, "Oi! Usei a calculadora do Fator R no site da Elpee e queria tirar uma d\u00FAvida."],
+    [/calculadoras\/teto-mei/, "Oi! Usei a calculadora do teto do MEI no site da Elpee e queria tirar uma d\u00FAvida."]
+  ];
+
+  /* Na pagina de contato o assunto vem do que a pessoa escolheu, pelo endereco ou na tela. */
+  var POROBJETIVO = [
+    [/trocar de contador/i, "Oi! Vim pelo site da Elpee e queria saber como funciona para trocar de contador."]
+  ];
+
+  function objetivoAtual() {
+    var campo = document.getElementById("frase-objetivo");
+    if (campo && campo.value) { return campo.value; }
+    var f = document.getElementById("form-contato");
+    if (f && f.elements && f.elements.objetivo && f.elements.objetivo.value) { return f.elements.objetivo.value; }
+    return new URLSearchParams(location.search).get("objetivo") || "";
+  }
+
+  function texto() {
+    var p = location.pathname;
+    for (var i = 0; i < PORPAGINA.length; i++) {
+      if (PORPAGINA[i][0].test(p)) { return PORPAGINA[i][1]; }
+    }
+    var obj = objetivoAtual();
+    for (var j = 0; j < POROBJETIVO.length; j++) {
+      if (POROBJETIVO[j][0].test(obj)) { return POROBJETIVO[j][1]; }
+    }
+    return GENERICA;
+  }
+
   if (document.querySelector("[data-zap]")) { return; }
   var a = document.createElement("a");
-  a.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(TEXTO);
+  function atualiza() { a.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texto()); }
+  atualiza();
   a.target = "_blank";
   a.rel = "noopener";
   a.setAttribute("data-zap", "1");
@@ -235,4 +270,9 @@
   a.textContent = "Falar no WhatsApp";
   a.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;padding:13px 20px;border-radius:999px;background:#25D366;color:#fff;font:600 15px/1 inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)";
   document.body.appendChild(a);
+
+  /* Se a pessoa trocar o assunto na tela, o botao acompanha. */
+  document.addEventListener("change", function (ev) {
+    if (ev.target && (ev.target.id === "frase-objetivo" || ev.target.name === "objetivo")) { atualiza(); }
+  });
 })();
