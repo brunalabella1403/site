@@ -86,12 +86,55 @@
       e.preventDefault();
       var a = document.getElementById("frase-atividade").value;
       var o = document.getElementById("frase-objetivo").value;
-      var q = new URLSearchParams({ atividade: a, objetivo: o, origem: "capa" });
+      /* 07/12/2026 - a atividade so viaja quando a PESSOA escolheu. Enquanto a lista
+         esta passando sozinha, o que esta na tela e sorteio e nao resposta: mandar isso
+         ao formulario faria um medico chegar escrito como "dona de loja virtual".
+         Sem escolha, o campo vai vazio e ela escolhe no proprio formulario. */
+      var dados = { objetivo: o, origem: "capa" };
+      if (!window.__elpeeAtividadeRodando) { dados.atividade = a; }
+      var q = new URLSearchParams(dados);
       var u = utms();
       Object.keys(u).forEach(function (k) { q.set(k, u[k]); });
       location.href = "contato.html?" + q.toString() + "#formulario";
     });
   }
+
+
+  /* 07/12/2026 - A LISTA DE ATIVIDADES PASSA, EM VEZ DE FICAR PARADA NUMA SO.
+     Parada em "psicologa", a capa parecia dizer que esta e a especialidade da casa,
+     e nao e. Agora as atividades se revezam. Cada regra abaixo tem motivo:
+     - comeca numa atividade sorteada, para nenhuma ser a primeira sempre;
+     - "outra atividade" fica fora do rodizio, porque e saida e nao identidade;
+     - para DE VEZ no primeiro sinal de que a pessoa quer escolher (toque, clique, foco
+       ou tecla): lista que continua girando debaixo da mao e defeito, nao enfeite.
+       No celular isso tambem resolve a roda do seletor, que so abre com o foco;
+     - nao roda com a aba escondida, nem para quem pediu menos movimento no sistema,
+       que e a preferencia de acessibilidade de quem passa mal com animacao;
+     - enquanto roda, o valor nao e resposta de ninguem: ver o bloco do botao acima. */
+  (function () {
+    var sel = document.getElementById("frase-atividade");
+    if (!sel || sel.options.length < 3) { return; }
+    var ultimo = sel.options.length - 1;
+    var fim = /outra atividade/i.test(sel.options[ultimo].textContent) ? ultimo : sel.options.length;
+    if (fim < 2) { return; }
+    sel.selectedIndex = Math.floor(Math.random() * fim);
+    var menosMovimento = false;
+    try { menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* navegador antigo: roda normal */ }
+    if (menosMovimento) { return; }
+    window.__elpeeAtividadeRodando = true;
+    var relogio = setInterval(function () {
+      if (!window.__elpeeAtividadeRodando || document.hidden) { return; }
+      sel.selectedIndex = (sel.selectedIndex + 1) % fim;
+    }, 1900);
+    function parar() {
+      if (!window.__elpeeAtividadeRodando) { return; }
+      window.__elpeeAtividadeRodando = false;
+      clearInterval(relogio);
+    }
+    ["pointerdown", "mousedown", "touchstart", "focus", "keydown", "change"].forEach(function (ev) {
+      sel.addEventListener(ev, parar);
+    });
+  })();
 
 
   /* 24/11/2026 (v8) — DE ONDE A PESSOA VEIO e POR ONDE ELA ENTROU.
