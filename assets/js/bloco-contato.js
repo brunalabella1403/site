@@ -36,6 +36,30 @@
     /* Os campos escondidos (origem e pagina) sao escritos pelo gerador. O reset()
        apaga tambem eles: sem guardar o valor de nascenca, um segundo envio feito
        da mesma pagina chegaria SEM a origem, e a coluna ficaria vazia sem erro. */
+    /* 02/12/2026 - ACHADOS 2 e 3 da T-TA01, no caminho do bloco de contato. O gerador
+       que escreve estes campos escondidos gravava nos DOIS a mesma cadeia: o endereco
+       inteiro da pagina. Com isso a coluna Origem nao agrupava por atividade e a coluna
+       "Pagina de onde veio" repetia a Origem. A correcao de dado esta no HTML entregue;
+       esta funcao e a defesa para o dia em que a pagina for regerada pelo gerador antigo.
+       Ela nao inventa rotulo: le o que a PROPRIA pagina ja escreve no link dela para o
+       formulario de contato (origem=nicho-... ou origem=guia-...) e, se nao achar, nao
+       toca em nada. Roda ANTES do retrato dos campos escondidos, senao repor() devolveria
+       o endereco inteiro depois do primeiro envio. */
+    function rotuloDaPagina() {
+      var a = document.querySelector('a[href*="contato.html?"][href*="origem="]');
+      if (!a) { return ""; }
+      var m = /[?&]origem=([^&#"]+)/.exec(a.getAttribute("href") || "");
+      if (!m) { return ""; }
+      var t = decodeURIComponent(m[1]).trim();
+      return /^(nicho|guia)-[a-z0-9-]+$/.test(t) ? t : "";
+    }
+    (function consertarOrigemEscondida() {
+      var c = f.elements["origem"];
+      if (!c || !/^https?:/i.test(c.value)) { return; }
+      var t = rotuloDaPagina();
+      if (t) { c.value = t; }
+    })();
+
     var ocultos = {};
     Array.prototype.forEach.call(f.elements, function (c) {
       if (c.type === "hidden" && c.name) { ocultos[c.name] = c.value; }

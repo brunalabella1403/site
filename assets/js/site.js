@@ -228,9 +228,24 @@
   var GENERICA = "Oi! Vim pelo site da Elpee e queria falar com voc\u00EAs.";
 
   var PORPAGINA = [
-    [/calculadoras\/domestica/, "Oi! Usei a calculadora de empregada dom\u00E9stica no site da Elpee e queria tirar uma d\u00FAvida."],
-    [/calculadoras\/fator-r/, "Oi! Usei a calculadora do Fator R no site da Elpee e queria tirar uma d\u00FAvida."],
-    [/calculadoras\/teto-mei/, "Oi! Usei a calculadora do teto do MEI no site da Elpee e queria tirar uma d\u00FAvida."]
+    [/calculadoras\/domestica/, "Oi! Usei a calculadora de empregada doméstica no site da Elpee e queria tirar uma dúvida."],
+    [/calculadoras\/fator-r/, "Oi! Usei a calculadora do Fator R no site da Elpee e queria tirar uma dúvida."],
+    [/calculadoras\/teto-mei/, "Oi! Usei a calculadora do teto do MEI no site da Elpee e queria tirar uma dúvida."],
+    [/nichos\/medicina/, "Oi! Vi a página de contabilidade para médicos e queria saber como vocês trabalham."],
+    [/nichos\/odontologia/, "Oi! Vi a página de contabilidade para dentistas e queria saber como funciona."],
+    [/nichos\/psicologia/, "Oi! Vi a página de contabilidade para psicólogos e queria saber como vocês trabalham."],
+    [/nichos\/fisioterapia/, "Oi! Vi a página de contabilidade para fisioterapeutas e queria saber como funciona."],
+    [/nichos\/nutricao/, "Oi! Vi a página de contabilidade para nutricionistas e queria saber como funciona."],
+    [/nichos\/arquitetura/, "Oi! Vi a página de contabilidade para arquitetos e queria saber como vocês trabalham."],
+    [/nichos\/engenharia/, "Oi! Vi a página de contabilidade para engenheiros e queria saber como vocês trabalham."],
+    [/nichos\/imobiliaria-corretor/, "Oi! Vi a página de vocês para imobiliária e corretor e queria saber como funciona."],
+    [/nichos\/audiovisual/, "Oi! Vi a página de contabilidade para produtora e audiovisual e queria saber como vocês trabalham."],
+    [/nichos\/tecnologia-da-informacao/, "Oi! Vi a página de contabilidade para empresa de tecnologia e queria saber como funciona."],
+    [/nichos\/turismo/, "Oi! Vi a página de contabilidade para agência de turismo e queria saber como funciona."],
+    [/nichos\/terceiro-setor/, "Oi! Vi a página de vocês para associação e instituto e queria saber como funciona."],
+    [/nichos\/transporte-entrega-aplicativo/, "Oi! Vi a página de vocês para motorista e entregador de aplicativo e queria tirar uma dúvida."],
+    [/nichos\/empregador-domestico/, "Oi! Vi a página de vocês sobre empregada doméstica e queria tirar uma dúvida."],
+    [/nichos\/reforma-tributaria/, "Oi! Vi a página de vocês sobre a reforma tributária e queria entender o que muda na minha empresa."]
   ];
 
   /* Na pagina de contato o assunto vem do que a pessoa escolheu, pelo endereco ou na tela. */
@@ -258,10 +273,21 @@
     return GENERICA;
   }
 
-  if (document.querySelector("[data-zap]")) { return; }
   var a = document.createElement("a");
-  function atualiza() { a.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(texto()); }
+  function atualiza() {
+    var t = encodeURIComponent(texto());
+    a.href = "https://wa.me/" + NUMERO + "?text=" + t;
+    /* Os links escritos no rodape e na pagina de contato ganham a mesma mensagem.
+       Sem JavaScript eles continuam funcionando, so sem a mensagem pronta. */
+    var fixos = document.querySelectorAll("a[data-zap-rodape]");
+    for (var i = 0; i < fixos.length; i++) {
+      fixos[i].href = "https://wa.me/" + NUMERO + "?text=" + t;
+    }
+  }
   atualiza();
+  /* Botao ja criado por outra execucao: os links fixos acabaram de ser atualizados
+     acima, e o botao nao se duplica. */
+  if (document.querySelector("[data-zap]")) { return; }
   a.target = "_blank";
   a.rel = "noopener";
   a.setAttribute("data-zap", "1");
