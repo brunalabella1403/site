@@ -217,3 +217,22 @@
 
   if (temRastreio) banner();
 })();
+
+/* 06/12/2026 - Botao de WhatsApp do escritorio. Aparece em todas as paginas que carregam este arquivo.
+   Numero da Elpee: +55 11 93770-2177. Bloco proprio, para nao mexer no que ja estava funcionando. */
+(function () {
+  "use strict";
+  var NUMERO = "5511937702177";
+  var TEXTO = "Oi! Vim pelo site da Elpee e queria falar com voces.";
+  if (document.querySelector("[data-zap]")) { return; }
+  var a = document.createElement("a");
+  a.href = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(TEXTO);
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.setAttribute("data-zap", "1");
+  a.setAttribute("data-evento", "cta_whatsapp");
+  a.setAttribute("aria-label", "Falar no WhatsApp com a Elpee");
+  a.textContent = "Falar no WhatsApp";
+  a.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;padding:13px 20px;border-radius:999px;background:#25D366;color:#fff;font:600 15px/1 inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+  document.body.appendChild(a);
+})();
