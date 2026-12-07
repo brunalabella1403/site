@@ -267,8 +267,23 @@
   a.setAttribute("data-zap", "1");
   a.setAttribute("data-evento", "cta_whatsapp");
   a.setAttribute("aria-label", "Falar no WhatsApp com a Elpee");
-  a.textContent = "Falar no WhatsApp";
-  a.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;padding:13px 20px;border-radius:999px;background:#25D366;color:#fff;font:600 15px/1 inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var icone = document.createElementNS(SVGNS, "svg");
+  icone.setAttribute("width", "18");
+  icone.setAttribute("height", "18");
+  icone.setAttribute("viewBox", "0 0 24 24");
+  icone.setAttribute("fill", "#fff");
+  icone.setAttribute("aria-hidden", "true");
+  icone.setAttribute("focusable", "false");
+  var balao = document.createElementNS(SVGNS, "path");
+  /* Balao de conversa generico. Nao e a marca do WhatsApp, que e de terceiro. */
+  balao.setAttribute("d", "M12 3.2C6.9 3.2 2.8 6.7 2.8 11c0 2.2 1.1 4.2 2.8 5.6-.1 1-.5 2.4-1.3 3.4 0 0 2.6-.4 4.4-1.6 1 .3 2.1.4 3.3.4 5.1 0 9.2-3.5 9.2-7.8S17.1 3.2 12 3.2z");
+  icone.appendChild(balao);
+  var rotulo = document.createElement("span");
+  rotulo.textContent = "Falar no WhatsApp";
+  a.appendChild(icone);
+  a.appendChild(rotulo);
+  a.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:999px;background:#25D366;color:#fff;font:600 15px/1 inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)";
   document.body.appendChild(a);
 
   /* Se a pessoa trocar o assunto na tela, o botao acompanha. */
