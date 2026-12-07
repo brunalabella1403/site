@@ -89,9 +89,15 @@
       /* 07/12/2026 - a atividade so viaja quando a PESSOA escolheu. Enquanto a lista
          esta passando sozinha, o que esta na tela e sorteio e nao resposta: mandar isso
          ao formulario faria um medico chegar escrito como "dona de loja virtual".
-         Sem escolha, o campo vai vazio e ela escolhe no proprio formulario. */
+         Sem escolha, o campo vai vazio e ela escolhe no proprio formulario.
+         07/12/2026, segunda volta - a pergunta certa e "o que esta na tela e sorteio?",
+         e nao "o relogio parou?". Medido por execucao: quem pede menos movimento no
+         sistema nunca ve o relogio andar, e quem toca no seletor no celular e fecha a
+         roda sem escolher tambem para o relogio - nos dois casos o sorteio viajava como
+         resposta. Marca ausente quer dizer "ninguem sorteou nada", que e o caminho de
+         quando o ciclo nem roda, e ai o valor da pagina viaja como viajava antes. */
       var dados = { objetivo: o, origem: "capa" };
-      if (!window.__elpeeAtividadeRodando) { dados.atividade = a; }
+      if (!window.__elpeeAtividadeSorteada) { dados.atividade = a; }
       var q = new URLSearchParams(dados);
       var u = utms();
       Object.keys(u).forEach(function (k) { q.set(k, u[k]); });
@@ -118,6 +124,10 @@
     var fim = /outra atividade/i.test(sel.options[ultimo].textContent) ? ultimo : sel.options.length;
     if (fim < 2) { return; }
     sel.selectedIndex = Math.floor(Math.random() * fim);
+    /* A marca nasce aqui, junto com o sorteio, e nao depois do relogio: quem pede menos
+       movimento sai desta funcao antes do relogio existir, e o valor da tela dele e
+       sorteio do mesmo jeito. */
+    window.__elpeeAtividadeSorteada = true;
     var menosMovimento = false;
     try { menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* navegador antigo: roda normal */ }
     if (menosMovimento) { return; }
@@ -134,6 +144,12 @@
     ["pointerdown", "mousedown", "touchstart", "focus", "keydown", "change"].forEach(function (ev) {
       sel.addEventListener(ev, parar);
     });
+    /* Escolher e trocar o valor. Tocar, focar ou abrir a roda e so querer olhar, e por
+       isso para o relogio sem transformar o sorteio em resposta. LIMITE DECLARADO: quem
+       abre a roda e confirma a MESMA atividade que ja estava na tela nao dispara troca,
+       e o campo chega vazio ao formulario, onde ela escolhe de novo. Fica vazio em vez
+       de errado, que e o lado seguro. */
+    sel.addEventListener("change", function () { window.__elpeeAtividadeSorteada = false; });
   })();
 
 
