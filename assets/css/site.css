@@ -123,7 +123,7 @@ header.topo nav a[aria-current="page"]{border-color:var(--ouro)}
 .prosa h2{font-weight:800;font-size:var(--t3);color:var(--marinho);letter-spacing:-.01em;line-height:1.15;margin:44px 0 14px}
 .prosa h2:first-child{margin-top:0}
 .prosa p,.prosa li{font-family:var(--serif);font-size:1.2rem;line-height:1.7;margin-bottom:14px}
-.prosa ul{padding-left:1.3em;margin-bottom:14px}
+.prosa ul,.prosa ol{padding-left:1.3em;margin-bottom:14px}
 .prosa a{color:var(--azul);text-decoration-thickness:2px;text-underline-offset:3px}
 .prosa .data{color:var(--suave);font-size:1rem}
 .quem .wrap{align-items:start}
